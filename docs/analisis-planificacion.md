@@ -82,7 +82,3 @@ Cada integrante trabajará en su propia rama y luego realizará un Pull Request 
 - Apoyar en las pruebas.
 
 Ambos integrantes participarán en la revisión del código, la documentación y la integración del proyecto.
-
-## Bibliografía
-
-Asana. (2026). *Historias de usuario: 3 ejemplos para generar valor para el usuario*. Recuperado el 21 de julio de 2026 de https://asana.com/es/resources/user-stories
