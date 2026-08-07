@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}NIKOTRON{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'inventario/styles.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="barra">
+            <a class="marca-logo" href="{% url 'inicio' %}" aria-label="Ir al inicio de NIKOTRON">
+                <img src="{% static 'inventario/logo-nikotron.svg' %}" alt="NIKOTRON">
+            </a>
+            <nav class="navegacion" aria-label="Navegación principal">
+                <a href="{% url 'inicio' %}">Inicio</a>
+                <a href="{% url 'productos-web' %}">Productos</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'producto-nuevo' %}">Agregar producto</a>
+                    <a href="{% url 'ventas-web' %}">Ventas</a>
+                    <span class="usuario">{{ user.username }}</span>
+                    <form class="nav-form" method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}<button class="boton-salir" type="submit">Cerrar sesión</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}?next=/ventas/">Iniciar sesión</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="contenedor">{% block content %}{% endblock %}</main>
+
+    <footer class="pie">
+        <div class="pie-contenido">NIKOTRON · Control sencillo de productos y ventas</div>
+    </footer>
+</body>
+</html>
