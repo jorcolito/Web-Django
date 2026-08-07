@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 180" role="img" aria-labelledby="logo-title logo-description">
+  <title id="logo-title">NIKOTRON</title>
+  <desc id="logo-description">Logotipo azul oscuro de NIKOTRON con un símbolo blanco</desc>
+  <rect width="520" height="180" rx="18" fill="#0d205b"/>
+  <rect x="48" y="30" width="150" height="96" rx="28" fill="#ffffff"/>
+  <rect x="83" y="58" width="80" height="68" fill="#0d205b"/>
+  <text x="225" y="111" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="700" letter-spacing="4">NIKOTRON</text>
+</svg>

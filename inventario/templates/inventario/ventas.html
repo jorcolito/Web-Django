@@ -1,0 +1,52 @@
+{% extends "inventario/base.html" %}
+{% block title %}Ventas | NIKOTRON{% endblock %}
+{% block content %}
+<section class="cabecera-pagina">
+    <div>
+        <p class="eyebrow">Operaciones</p>
+        <h1>Registro de ventas</h1>
+        <p class="subtitulo">Esta sección está disponible para vendedores autenticados.</p>
+    </div>
+</section>
+
+{% if error %}<div class="mensaje mensaje-error">{{ error }}</div>{% endif %}
+{% if mensaje %}<div class="mensaje mensaje-exito">{{ mensaje }}</div>{% endif %}
+
+<div class="ventas-grid">
+    <form class="formulario formulario-caja" method="post">
+        {% csrf_token %}
+        <h2>Nueva venta</h2>
+        <div class="campo">
+            <label for="cliente_id">Cliente</label>
+            <select id="cliente_id" name="cliente_id" required>
+                <option value="">Seleccione un cliente</option>
+                {% for cliente in clientes %}<option value="{{ cliente.id_cliente }}">{{ cliente.nombre }} — {{ cliente.email }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="campo">
+            <label for="producto_id">Producto</label>
+            <select id="producto_id" name="producto_id" required>
+                <option value="">Seleccione un producto</option>
+                {% for producto in productos %}<option value="{{ producto.id_producto }}">{{ producto.nombre }} — stock {{ producto.stock_actual }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="campo">
+            <label for="cantidad">Cantidad</label>
+            <input id="cantidad" name="cantidad" type="number" min="1" value="1" required>
+        </div>
+        <button class="boton boton-principal" type="submit">Registrar venta</button>
+    </form>
+
+    <section class="ventas-lista">
+        <h2>Ventas registradas</h2>
+        {% if ventas %}
+        <div class="tabla-contenedor">
+            <table>
+                <thead><tr><th>Venta</th><th>Total</th><th>Vendedor</th><th>Fecha</th></tr></thead>
+                <tbody>{% for venta in ventas %}<tr><td>#{{ venta.id_venta }}</td><td>$ {{ venta.total }}</td><td>{{ venta.vendedor }}</td><td>{{ venta.creada_en|default:"-" }}</td></tr>{% endfor %}</tbody>
+            </table>
+        </div>
+        {% else %}<div class="panel">Todavía no hay ventas registradas.</div>{% endif %}
+    </section>
+</div>
+{% endblock %}

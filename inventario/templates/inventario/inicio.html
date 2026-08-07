@@ -1,0 +1,50 @@
+{% extends "inventario/base.html" %}
+{% block title %}Inicio | NIKOTRON{% endblock %}
+{% block content %}
+<section class="cabecera-pagina">
+    <div>
+        <p class="eyebrow">Panel principal</p>
+        <h1>Resumen del inventario</h1>
+        <p class="subtitulo">Un vistazo rápido a los productos disponibles.</p>
+    </div>
+    {% if user.is_authenticated %}
+        <a class="boton boton-principal" href="{% url 'producto-nuevo' %}">Agregar producto</a>
+    {% endif %}
+</section>
+
+{% if error %}<div class="mensaje mensaje-error">{{ error }}</div>{% endif %}
+
+<div class="tarjetas">
+    <article class="tarjeta">
+        <span class="tarjeta-icono">01</span>
+        <strong>{{ total_productos }}</strong>
+        <span>Productos activos</span>
+    </article>
+    <article class="tarjeta">
+        <span class="tarjeta-icono">02</span>
+        <strong>{{ total_stock }}</strong>
+        <span>Unidades en stock</span>
+    </article>
+    <article class="tarjeta">
+        <span class="tarjeta-icono">03</span>
+        <strong>{{ stock_bajo|length }}</strong>
+        <span>Stock bajo</span>
+    </article>
+</div>
+
+<section class="panel">
+    <h2>Productos con stock bajo</h2>
+    {% if stock_bajo %}
+        {% for producto in stock_bajo %}
+            <div class="fila-stock">
+                <span>{{ producto.nombre }}</span>
+                <span class="estado-stock">Quedan {{ producto.stock_actual }}</span>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No hay productos con stock bajo.</p>
+    {% endif %}
+</section>
+
+<a class="boton boton-secundario" href="{% url 'productos-web' %}">Ver catálogo completo</a>
+{% endblock %}
