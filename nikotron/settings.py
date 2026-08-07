@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -47,8 +48,11 @@ LANGUAGE_CODE = "es"
 TIME_ZONE = "America/Guayaquil"
 USE_I18N = True
 USE_TZ = True
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+LOGIN_URL = "/login/"
+API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8002")
+API_TIMEOUT = float(os.getenv("API_TIMEOUT", "5"))
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
