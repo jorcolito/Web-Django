@@ -1,14 +1,60 @@
 # NIKOTRON
 
-Sistema de gestión de ventas e inventario de artículos tecnológicos para William Delgado.
+Sistema de gestión de ventas e inventario de artículos tecnológicos. Este repositorio contiene la interfaz web construida con Django, que presenta el catálogo, resume el estado del inventario y registra ventas consumiendo la API REST del proyecto anterior del equipo.
 
-## Documentación
+**Cliente:** William Delgado · **Equipo:** Jorge Colamarco y Josías Pérez
 
-- [Análisis y planificación](docs/analisis-planificacion.md)
+## Qué hace
 
-## Estado del proyecto
+La aplicación reúne en cinco pantallas las operaciones que necesita un comercio pequeño para trabajar a diario. Cualquier visitante puede recorrer el catálogo y comprobar precios y existencias sin iniciar sesión, mientras que registrar una venta o dar de alta un producto exige autenticarse. Las pantallas obtienen su información mediante llamadas HTTP a la API de inventario, de modo que las reglas del negocio viven en el servicio remoto y la interfaz se encarga de presentarlas, validar la entrada y comunicar los errores de forma comprensible.
 
-Se agregó un MVP funcional con Django REST Framework para mostrar el avance del catálogo y del registro de ventas.
+## Arquitectura
+
+```mermaid
+flowchart LR
+    N[Navegador] --> P[Plantillas Django]
+    P --> V[page_views.py]
+    V --> C[web_api.py]
+    C -->|HTTP + token Bearer| A[API de inventario<br/>127.0.0.1:8002]
+    V -.-> M[(SQLite<br/>modelo local)]
+    D[API interna DRF<br/>/api/] --> M
+```
+
+El proyecto tiene dos capas que conviene distinguir. Las páginas web consumen la API externa a través de un cliente HTTP propio, y en paralelo existe una API interna escrita con Django REST Framework que documenta el modelo del dominio y aplica las reglas transaccionales de una venta sobre la base de datos local.
+
+## Pantallas
+
+| Ruta | Descripción | Acceso |
+|---|---|---|
+| `/` | Panel con indicadores del inventario y artículos por reponer | Público |
+| `/productos/` | Catálogo con búsqueda por código, nombre o descripción | Público |
+| `/productos/nuevo/` | Alta de un artículo enviada hacia la API | Autenticado |
+| `/ventas/` | Registro de una venta y listado de las operaciones guardadas | Autenticado |
+| `/login/` y `/logout/` | Ingreso que obtiene el token de la API y cierre de sesión | Público |
+| `/admin/` | Panel de administración sobre el modelo local | Administrador |
+
+## Estructura del proyecto
+
+```
+Web-Django/
+├── manage.py
+├── requirements.txt
+├── docs/
+│   └── analisis-planificacion.md      Análisis, historias de usuario y planificación
+├── nikotron/
+│   ├── settings.py                    Configuración, idioma y dirección de la API
+│   └── urls.py                        Rutas de páginas, API interna y administración
+└── inventario/
+    ├── models.py                      Producto, Cliente, Venta y DetalleVenta
+    ├── serializers.py                 Validación y creación transaccional de la venta
+    ├── views.py                       Recursos REST internos
+    ├── page_views.py                  Vistas de las páginas y control de sesión
+    ├── web_api.py                     Cliente HTTP hacia la API de inventario
+    ├── tests.py                       Suite de 14 pruebas
+    ├── management/commands/seed_demo.py
+    ├── static/inventario/             Hoja de estilos y logotipo vectorial
+    └── templates/inventario/          Las seis plantillas de la interfaz
+```
 
 ## Puesta en marcha
 
@@ -21,18 +67,29 @@ python manage.py seed_demo
 python manage.py runserver
 ```
 
-Usuario demo: `vendedor` / `demo1234`.
+Abre `http://127.0.0.1:8000/` en el navegador. El comando de demostración crea el usuario `vendedor` con la contraseña `demo1234`, tres artículos tecnológicos y un cliente de ejemplo, lo que basta para recorrer todas las pantallas.
 
-## Endpoints para la demostración
+Las páginas que consumen la API remota necesitan que ese servicio esté ejecutándose. Sin él la interfaz sigue cargando y muestra un aviso en lugar de fallar, así que puedes revisar el diseño aunque la API no esté disponible.
 
-- `GET /api/productos/`: catálogo público de productos activos. Acepta `?search=mouse`.
-- `GET /api/productos/1/`: detalle de un producto.
-- `GET /api/clientes/`: clientes (requiere autenticación).
-- `POST /api/ventas/`: registra una venta y descuenta el inventario.
-- `GET /api/ventas/`: muestra las ventas del vendedor autenticado.
-- `/admin/`: administración completa de datos.
+## Configuración
 
-Ejemplo de registro de venta usando autenticación básica:
+| Variable | Contenido | Valor por defecto |
+|---|---|---|
+| `API_BASE_URL` | Dirección base de la API de inventario | `http://127.0.0.1:8002` |
+| `API_TIMEOUT` | Segundos de espera antes de considerar fallida la llamada | `5` |
+
+## API interna
+
+Además de las páginas, el proyecto expone recursos REST navegables desde `/api/`.
+
+| Método y ruta | Propósito | Acceso |
+|---|---|---|
+| `GET /api/productos/` | Catálogo de productos activos, acepta `?search=mouse` | Público |
+| `GET /api/productos/{id}/` | Detalle de un producto | Público |
+| `GET` y `POST /api/clientes/` | Consulta y alta de clientes | Autenticado |
+| `GET` y `POST /api/ventas/` | Ventas del vendedor y registro de una nueva | Autenticado |
+
+Ejemplo de registro de una venta con autenticación básica:
 
 ```bash
 curl -u vendedor:demo1234 -X POST http://127.0.0.1:8000/api/ventas/ \
@@ -40,4 +97,22 @@ curl -u vendedor:demo1234 -X POST http://127.0.0.1:8000/api/ventas/ \
   -d '{"cliente": 1, "items": [{"producto": 1, "cantidad": 2}]}'
 ```
 
-La API valida que exista stock, calcula el total y actualiza el inventario en una sola operación. Para probarla visualmente, abre `/api/` en el navegador: DRF mostrará una interfaz navegable.
+La operación verifica que exista inventario suficiente, bloquea la fila del producto mientras descuenta sus unidades, calcula el total a partir del precio vigente y guarda todo dentro de una sola transacción.
+
+## Modelo de datos
+
+| Entidad | Campos principales | Restricciones |
+|---|---|---|
+| `Producto` | Código, nombre, descripción, precio, existencia y estado | Código único y precio mayor que cero |
+| `Cliente` | Nombre, correo electrónico y teléfono | Correo electrónico único |
+| `Venta` | Cliente, vendedor, total y fecha | Borrado restringido para conservar el historial |
+| `DetalleVenta` | Venta, producto, cantidad y precio unitario | Un producto no se repite dentro de la misma venta |
+
+## Pruebas
+
+```bash
+python manage.py check
+python manage.py test inventario -v 2
+```
+
+La suite cubre catorce casos repartidos en tres grupos. `VentaApiTests` verifica las reglas de la API interna, `PaginasWebTests` comprueba la integración de las páginas con el servicio remoto sustituyéndolo por un doble de prueba, y `MejorasFrontendTests` revisa el resumen del panel, el filtro del catálogo, la protección del formulario y los elementos de la identidad visual.
