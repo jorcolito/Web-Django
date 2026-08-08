@@ -5,7 +5,7 @@
     <div>
         <p class="eyebrow">Catálogo</p>
         <h1>Productos disponibles</h1>
-        <p class="subtitulo">Información consultada desde Proyecto_Api_Web.</p>
+        <p class="subtitulo">Consulta precios y disponibilidad actualizada de cada artículo.</p>
     </div>
     {% if user.is_authenticated %}
         <a class="boton boton-principal" href="{% url 'producto-nuevo' %}">Nuevo producto</a>
@@ -16,7 +16,7 @@
 {% if mensaje %}<div class="mensaje mensaje-exito">{{ mensaje }}</div>{% endif %}
 
 <section class="panel">
-    <form class="busqueda" method="get">
+    <form class="busqueda" method="get" role="search">
         <input name="q" value="{{ busqueda }}" placeholder="Buscar por código o nombre" aria-label="Buscar productos">
         <button type="submit">Buscar</button>
         {% if busqueda %}<a class="boton-secundario" href="{% url 'productos-web' %}">Limpiar</a>{% endif %}
@@ -24,21 +24,24 @@
 </section>
 
 {% if productos %}
-<div class="tabla-contenedor">
+<p class="resultado" role="status">
+    {{ productos|length }} artículo{{ productos|length|pluralize }} en el catálogo{% if busqueda %} para “{{ busqueda }}”{% endif %}.
+</p>
+<div class="tabla-contenedor tabla-tarjetas">
     <table>
-        <thead><tr><th>Código</th><th>Producto</th><th>Descripción</th><th>Precio</th><th>Stock</th></tr></thead>
+        <thead><tr><th>Código</th><th>Producto</th><th>Descripción</th><th class="columna-numero">Precio</th><th class="columna-numero">Stock</th></tr></thead>
         <tbody>
             {% for producto in productos %}
             <tr{% if producto.stock_bajo %} class="fila-bajo"{% endif %}>
-                <td>{{ producto.codigo_barras }}</td>
-                <td><strong>{{ producto.nombre }}</strong></td>
-                <td>{{ producto.descripcion|default:"Sin descripción" }}</td>
-                <td>$ {{ producto.precio_venta }}</td>
-                <td>{{ producto.stock_actual }}{% if producto.stock_bajo %} <span class="etiqueta">Stock bajo</span>{% endif %}</td>
+                <td data-etiqueta="Código">{{ producto.codigo_barras }}</td>
+                <td data-etiqueta="Producto"><strong>{{ producto.nombre }}</strong></td>
+                <td data-etiqueta="Descripción">{{ producto.descripcion|default:"Sin descripción" }}</td>
+                <td data-etiqueta="Precio" class="columna-numero">$ {{ producto.precio_venta }}</td>
+                <td data-etiqueta="Stock" class="columna-numero">{% if producto.stock_bajo %}<span class="etiqueta">Stock bajo</span> {% endif %}{{ producto.stock_actual }}</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
-{% elif not error %}<div class="panel">No hay productos que coincidan con la búsqueda.</div>{% endif %}
+{% elif not error %}<div class="panel vacio">No hay productos que coincidan con la búsqueda.</div>{% endif %}
 {% endblock %}

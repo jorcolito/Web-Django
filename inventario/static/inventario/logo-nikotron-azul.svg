@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 168" role="img" aria-labelledby="logo-azul-titulo logo-azul-descripcion">
+  <title id="logo-azul-titulo">NIKOTRON</title>
+  <desc id="logo-azul-descripcion">Monograma y nombre de NIKOTRON en azul para fondos claros</desc>
+  <path fill="#0d205b" d="M48 134V68a67 34 0 0 1 134 0v66h-34V68a33 34 0 0 0-66 0v66Z"/>
+  <text x="225" y="98" fill="#0d205b" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="700" letter-spacing="4">NIKOTRON</text>
+</svg>

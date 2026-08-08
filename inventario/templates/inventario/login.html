@@ -4,7 +4,7 @@
 {% block content %}
 <div class="login-layout">
     <section class="login-card">
-        <img class="login-logo" src="{% static 'inventario/logo-nikotron.svg' %}" alt="NIKOTRON">
+        <img class="login-logo" src="{% static 'inventario/logo-nikotron-azul.svg' %}" alt="NIKOTRON">
         <h1>Iniciar sesión</h1>
         <p class="subtitulo">Acceso para vendedores.</p>
         {% if error %}<div class="mensaje mensaje-error">{{ error }}</div>{% endif %}
@@ -12,11 +12,11 @@
             {% csrf_token %}
             <div class="campo">
                 <label for="username">Usuario</label>
-                <input id="username" name="username" required autofocus>
+                <input id="username" name="username" autocomplete="username" required autofocus>
             </div>
             <div class="campo">
                 <label for="password">Contraseña</label>
-                <input id="password" name="password" type="password" required>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
             </div>
             <input type="hidden" name="next" value="{{ next }}">
             <button class="boton boton-principal" type="submit">Entrar</button>

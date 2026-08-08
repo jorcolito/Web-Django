@@ -8,29 +8,32 @@
     <link rel="stylesheet" href="{% static 'inventario/styles.css' %}">
 </head>
 <body>
+    <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
     <header class="site-header">
         <div class="barra">
             <a class="marca-logo" href="{% url 'inicio' %}" aria-label="Ir al inicio de NIKOTRON">
                 <img src="{% static 'inventario/logo-nikotron.svg' %}" alt="NIKOTRON">
             </a>
+            {% with actual=request.resolver_match.url_name %}
             <nav class="navegacion" aria-label="Navegación principal">
-                <a href="{% url 'inicio' %}">Inicio</a>
-                <a href="{% url 'productos-web' %}">Productos</a>
+                <a href="{% url 'inicio' %}"{% if actual == 'inicio' %} class="activo" aria-current="page"{% endif %}>Inicio</a>
+                <a href="{% url 'productos-web' %}"{% if actual == 'productos-web' %} class="activo" aria-current="page"{% endif %}>Productos</a>
                 {% if user.is_authenticated %}
-                    <a href="{% url 'producto-nuevo' %}">Agregar producto</a>
-                    <a href="{% url 'ventas-web' %}">Ventas</a>
+                    <a href="{% url 'producto-nuevo' %}"{% if actual == 'producto-nuevo' %} class="activo" aria-current="page"{% endif %}>Agregar producto</a>
+                    <a href="{% url 'ventas-web' %}"{% if actual == 'ventas-web' %} class="activo" aria-current="page"{% endif %}>Ventas</a>
                     <span class="usuario">{{ user.username }}</span>
                     <form class="nav-form" method="post" action="{% url 'logout' %}">
                         {% csrf_token %}<button class="boton-salir" type="submit">Cerrar sesión</button>
                     </form>
                 {% else %}
-                    <a href="{% url 'login' %}?next=/ventas/">Iniciar sesión</a>
+                    <a href="{% url 'login' %}{% if actual != 'login' %}?next={{ request.path }}{% endif %}">Iniciar sesión</a>
                 {% endif %}
             </nav>
+            {% endwith %}
         </div>
     </header>
 
-    <main class="contenedor">{% block content %}{% endblock %}</main>
+    <main class="contenedor" id="contenido">{% block content %}{% endblock %}</main>
 
     <footer class="pie">
         <div class="pie-contenido">NIKOTRON · Control sencillo de productos y ventas</div>

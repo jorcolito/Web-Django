@@ -5,8 +5,9 @@
     <div>
         <p class="eyebrow">Inventario</p>
         <h1>Agregar producto</h1>
-        <p class="subtitulo">El producto se guardará mediante la API REST.</p>
+        <p class="subtitulo">Completa los datos del artículo que quieres incorporar al catálogo.</p>
     </div>
+    <a class="boton boton-secundario" href="{% url 'productos-web' %}">Volver al catálogo</a>
 </section>
 
 {% if error %}<div class="mensaje mensaje-error">{{ error }}</div>{% endif %}
@@ -17,18 +18,18 @@
     <div class="form-grid">
         <div class="campo">
             <label for="codigo_barras">Código</label>
-            <input id="codigo_barras" name="codigo_barras" value="{{ datos.codigo_barras }}" required>
+            <input id="codigo_barras" name="codigo_barras" value="{{ datos.codigo_barras }}" placeholder="TEC-001" required>
         </div>
         <div class="campo">
             <label for="nombre">Nombre</label>
-            <input id="nombre" name="nombre" value="{{ datos.nombre }}" required>
+            <input id="nombre" name="nombre" value="{{ datos.nombre }}" placeholder="Teclado mecánico" required>
         </div>
     </div>
     <div class="campo">
         <label for="descripcion">Descripción</label>
-        <input id="descripcion" name="descripcion" value="{{ datos.descripcion }}">
+        <textarea id="descripcion" name="descripcion" rows="3" placeholder="Características que ayuden a identificar el artículo">{{ datos.descripcion }}</textarea>
     </div>
-    <div class="form-grid">
+    <div class="form-grid form-grid-3">
         <div class="campo">
             <label for="precio_venta">Precio</label>
             <input id="precio_venta" name="precio_venta" type="number" step="0.01" min="0.01" value="{{ datos.precio_venta }}" required>
@@ -37,11 +38,15 @@
             <label for="stock_actual">Stock actual</label>
             <input id="stock_actual" name="stock_actual" type="number" min="0" value="{{ datos.stock_actual }}" required>
         </div>
+        <div class="campo">
+            <label for="stock_minimo">Stock mínimo</label>
+            <input id="stock_minimo" name="stock_minimo" type="number" min="0" value="{{ datos.stock_minimo }}" aria-describedby="ayuda-minimo" required>
+        </div>
     </div>
-    <div class="campo">
-        <label for="stock_minimo">Stock mínimo</label>
-        <input id="stock_minimo" name="stock_minimo" type="number" min="0" value="{{ datos.stock_minimo }}" required>
+    <p class="ayuda" id="ayuda-minimo">El stock mínimo define a partir de qué cantidad el artículo aparece marcado como stock bajo.</p>
+    <div class="acciones">
+        <button class="boton boton-principal" type="submit">Guardar producto</button>
+        <a class="boton boton-secundario" href="{% url 'productos-web' %}">Cancelar</a>
     </div>
-    <button class="boton boton-principal" type="submit">Guardar producto</button>
 </form>
 {% endblock %}
