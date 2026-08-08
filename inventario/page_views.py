@@ -13,6 +13,10 @@ def _preparar_productos(productos):
         dato = dict(producto)
         stock = int(dato.get("stock_actual") or 0)
         minimo = int(dato.get("stock_minimo") or 0)
+        # La API puede devolver las cantidades como texto, así que se normalizan
+        # aquí para que el resumen y el aviso de stock bajo usen el mismo valor.
+        dato["stock_actual"] = stock
+        dato["stock_minimo"] = minimo
         dato["stock_bajo"] = minimo > 0 and stock <= minimo
         preparados.append(dato)
     return preparados
@@ -32,7 +36,7 @@ def inicio(request):
         {
             "productos": lista_productos,
             "total_productos": len(lista_productos),
-            "total_stock": sum(producto.get("stock_actual", 0) for producto in lista_productos),
+            "total_stock": sum(producto["stock_actual"] for producto in lista_productos),
             "stock_bajo": [producto for producto in lista_productos if producto["stock_bajo"]],
             "error": error,
         },

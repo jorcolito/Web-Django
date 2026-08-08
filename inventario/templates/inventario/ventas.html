@@ -27,12 +27,13 @@
             <label for="producto_id">Producto</label>
             <select id="producto_id" name="producto_id" required>
                 <option value="">Seleccione un producto</option>
-                {% for producto in productos %}<option value="{{ producto.id_producto }}">{{ producto.nombre }} — stock {{ producto.stock_actual }}</option>{% endfor %}
+                {% for producto in productos %}<option value="{{ producto.id_producto }}" data-stock="{{ producto.stock_actual }}">{{ producto.nombre }} — stock {{ producto.stock_actual }}</option>{% endfor %}
             </select>
         </div>
         <div class="campo">
             <label for="cantidad">Cantidad</label>
-            <input id="cantidad" name="cantidad" type="number" min="1" value="1" required>
+            <input id="cantidad" name="cantidad" type="number" min="1" value="1" aria-describedby="ayuda-cantidad" required>
+            <p class="ayuda" id="ayuda-cantidad">No puedes vender más unidades de las disponibles.</p>
         </div>
         <button class="boton boton-principal" type="submit">Registrar venta</button>
     </form>
@@ -40,13 +41,36 @@
     <section class="ventas-lista">
         <h2>Ventas registradas</h2>
         {% if ventas %}
-        <div class="tabla-contenedor">
+        <div class="tabla-contenedor tabla-tarjetas">
             <table>
-                <thead><tr><th>Venta</th><th>Total</th><th>Vendedor</th><th>Fecha</th></tr></thead>
-                <tbody>{% for venta in ventas %}<tr><td>#{{ venta.id_venta }}</td><td>$ {{ venta.total }}</td><td>{{ venta.vendedor }}</td><td>{{ venta.creada_en|default:"-" }}</td></tr>{% endfor %}</tbody>
+                <thead><tr><th>Venta</th><th class="columna-numero">Total</th><th>Vendedor</th><th>Fecha</th></tr></thead>
+                <tbody>{% for venta in ventas %}<tr><td data-etiqueta="Venta">#{{ venta.id_venta }}</td><td data-etiqueta="Total" class="columna-numero">$ {{ venta.total }}</td><td data-etiqueta="Vendedor">{{ venta.vendedor }}</td><td data-etiqueta="Fecha">{{ venta.creada_en|default:"Sin fecha" }}</td></tr>{% endfor %}</tbody>
             </table>
         </div>
-        {% else %}<div class="panel">Todavía no hay ventas registradas.</div>{% endif %}
+        {% else %}<div class="panel vacio">Todavía no hay ventas registradas.</div>{% endif %}
     </section>
 </div>
+
+<script>
+    (function () {
+        var producto = document.getElementById("producto_id");
+        var cantidad = document.getElementById("cantidad");
+        var ayuda = document.getElementById("ayuda-cantidad");
+        if (!producto || !cantidad) { return; }
+        producto.addEventListener("change", function () {
+            var opcion = producto.options[producto.selectedIndex];
+            var stock = opcion ? parseInt(opcion.getAttribute("data-stock"), 10) : NaN;
+            if (isNaN(stock)) {
+                cantidad.removeAttribute("max");
+                ayuda.textContent = "No puedes vender más unidades de las disponibles.";
+                return;
+            }
+            cantidad.max = stock;
+            if (parseInt(cantidad.value, 10) > stock) { cantidad.value = stock; }
+            ayuda.textContent = stock === 1
+                ? "Queda 1 unidad disponible de este producto."
+                : "Quedan " + stock + " unidades disponibles de este producto.";
+        });
+    })();
+</script>
 {% endblock %}
