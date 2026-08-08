@@ -73,6 +73,8 @@ Las páginas que consumen la API remota necesitan que ese servicio esté ejecut�
 
 ## Configuración
 
+Copia `.env.example` como `.env` en la raíz del proyecto y ajusta los valores. El proyecto lee ese archivo al iniciar, y cualquier variable definida en la terminal tiene prioridad sobre lo que guardes ahí.
+
 | Variable | Contenido | Valor por defecto |
 |---|---|---|
 | `API_BASE_URL` | Dirección base de la API de inventario | `http://127.0.0.1:8002` |

@@ -1,7 +1,13 @@
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Carga el .env local para que sus valores queden disponibles en os.getenv.
+# Las variables ya definidas en el entorno tienen prioridad sobre el archivo.
+load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = "dev-only-nikotron-key"
 DEBUG = True
